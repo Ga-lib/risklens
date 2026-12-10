@@ -2,8 +2,8 @@
 
 **Real-time transaction risk scoring with explainable decisions.**
 
-RiskLens scores every payment, transfer or ATM withdrawal the moment it arrives and answers in under a
-millisecond with a decision (**APPROVE / REVIEW / BLOCK**), a 0–100 risk score and the reasons behind it.
+RiskLens scores every payment, transfer or ATM withdrawal the moment it arrives and answers in about a
+millisecond (on a laptop) with a decision (**APPROVE / REVIEW / BLOCK**), a 0–100 risk score and the reasons behind it.
 Held transactions go to an analyst review queue, and every decision and analyst action is written to an
 append-only audit log.
 
@@ -12,6 +12,15 @@ abroad, card testing bursts, money-mule transfers, and phone scams that pressure
 large transfers to new payees.
 
 ![Analyst console: live decisions with the explanation for a blocked transfer](docs/img/dashboard.jpg)
+
+## Live demo
+
+**<https://risklens-67cu.onrender.com>** · sign in as `admin` / `admin-secret` and press **Run simulator**.
+API docs: <https://risklens-67cu.onrender.com/q/swagger-ui>
+
+Runs on a free hosting plan: after 15 minutes without visitors it sleeps, so the first request takes about
+a minute to wake it, and the in-memory demo data starts empty each time. The first simulator run takes
+around 30 seconds on the free plan's small CPU.
 
 ## Highlights
 
@@ -152,6 +161,13 @@ Demo users (HTTP Basic, defined in `application.properties` for local use only):
 
 Production profile (`mvn package`, then run the jar) uses PostgreSQL:
 `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+
+Docker (the image used by the live demo; in-memory database, port from `PORT`):
+
+```bash
+docker build -t risklens .
+docker run -p 8080:8080 risklens
+```
 
 Retrain the model:
 
