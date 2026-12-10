@@ -1,0 +1,55 @@
+{
+  "version": "lr-v1",
+  "type": "logistic_regression",
+  "features": [
+    "log_amount_ratio",
+    "tx_last_hour",
+    "new_payee",
+    "night",
+    "foreign",
+    "new_device",
+    "elderly",
+    "channel_atm",
+    "transfer"
+  ],
+  "mean": [
+    0.13812,
+    0.633161,
+    0.161942,
+    0.063323,
+    0.052255,
+    0.108932,
+    0.153894,
+    0.291543,
+    0.365027
+  ],
+  "std": [
+    0.853989,
+    0.833775,
+    0.368397,
+    0.243542,
+    0.22254,
+    0.311554,
+    0.360847,
+    0.454473,
+    0.481438
+  ],
+  "coefficients": [
+    0.510003,
+    0.667652,
+    0.647185,
+    0.24682,
+    0.206404,
+    0.40492,
+    0.220804,
+    -0.231855,
+    0.434496
+  ],
+  "intercept": -1.255747,
+  "metrics": {
+    "roc_auc": 0.9033,
+    "average_precision": 0.5007,
+    "test_rows": 15450,
+    "fraud_rate": 0.03
+  }
+}
