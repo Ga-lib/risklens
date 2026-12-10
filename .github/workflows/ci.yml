@@ -17,3 +17,25 @@ jobs:
           cache: maven
       - name: Build and test
         run: mvn -B test
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t risklens .
+      - name: Smoke test (512 MB, like the free hosting tier)
+        run: |
+          docker run -d --name rl --memory=512m -e PORT=10000 -p 10000:10000 risklens
+          for i in $(seq 1 60); do curl -fs http://localhost:10000/q/health/ready && break; sleep 2; done
+          curl -fs http://localhost:10000/q/health/ready
+          curl -fs -o /dev/null http://localhost:10000/
+          curl -fs -u admin:admin-secret -X POST "http://localhost:10000/api/v1/simulator/run?count=40"
+          echo
+          curl -fs -u analyst:analyst-secret http://localhost:10000/api/v1/stats | head -c 300
+          echo
+          docker stats --no-stream rl
+      - name: Container logs
+        if: always()
+        run: docker logs rl || true
