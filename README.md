@@ -44,26 +44,22 @@ JUnit 5 + RestAssured · Python (scikit-learn) for model training · vanilla HTM
 
 ## How a transaction is scored
 
-```
-POST /api/v1/transactions
-        │
-        ▼
-  validate + idempotency check ──► replay? return the stored result (200, Idempotent-Replay: true)
-        │
-        ▼
-  feature extraction (customer's last 30 days)
-  amount vs. average · transactions in the last hour · new payee · new device · foreign country ·
-  night-time (Asia/Dhaka) · elderly customer · ATM channel · transfer
-        │
-        ├──► model: logistic regression → probability p + top contributing features
-        └──► rules: HIGH_VELOCITY, ELDERLY_NEW_PAYEE_LARGE_TRANSFER, AMOUNT_SPIKE,
-                    NEW_DEVICE_ABROAD, NIGHT_LARGE_TRANSFER  (each with a weight w)
-        │
-        ▼
-  risk = 1 − (1 − p) · Π(1 − w)      score ≥ 90 → BLOCK · ≥ 70 → REVIEW · else APPROVE
-        │
-        ▼
-  save assessment + reasons · open review case (REVIEW) · write audit event · update metrics
+```mermaid
+flowchart TD
+    A["POST /api/v1/transactions"] --> B{"Validate +<br/>idempotency check"}
+    B -->|"same key, same body"| R["Return the stored result<br/>200 · Idempotent-Replay: true"]
+    B -->|"new request"| C["Feature extraction<br/>customer's last 30 days"]
+    C --> M["ML model<br/>logistic regression → probability p<br/>+ top contributing features"]
+    C --> RU["Business rules → weight w<br/>HIGH_VELOCITY · ELDERLY_NEW_PAYEE_LARGE_TRANSFER<br/>AMOUNT_SPIKE · NEW_DEVICE_ABROAD · NIGHT_LARGE_TRANSFER"]
+    M --> S["Hybrid score<br/>risk = 1 − (1 − p) · Π(1 − w)"]
+    RU --> S
+    S -->|"score ≥ 90"| BL["BLOCK"]
+    S -->|"70 – 89"| RV["REVIEW"]
+    S -->|"below 70"| AP["APPROVE"]
+    RV --> Q["Analyst review queue"]
+    BL --> P[("Save assessment + reasons<br/>audit event · metrics<br/>PostgreSQL / H2")]
+    RV --> P
+    AP --> P
 ```
 
 Rules and the model are treated as independent signals, so a rule can only raise the risk and the score
@@ -96,6 +92,37 @@ Real response from the demo (the blocked transfer in the screenshot above):
   "assessedAt": "2026-12-10T19:17:18.262833Z"
 }
 ```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C[Payment system / Swagger] -->|HTTP Basic| R[REST resources<br/>validation · idempotency]
+    A[Analyst console] -->|HTTP Basic| R
+    R --> S[Services<br/>scoring · review · audit]
+    M[[ML model JSON<br/>loaded at start-up]] --> S
+    S --> P[Hibernate Panache]
+    P --> D[(PostgreSQL / H2<br/>Flyway migrations)]
+```
+
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ TRANSACTIONS : makes
+    TRANSACTIONS ||--|| ASSESSMENTS : "scored as"
+    ASSESSMENTS ||--o| REVIEW_CASES : "held for"
+    ASSESSMENTS ||--o{ IDEMPOTENCY_KEYS : "replayed by"
+    ASSESSMENTS {
+        string decision "APPROVE | REVIEW | BLOCK"
+        int score "0-100"
+        string reasons "rule and model reasons"
+    }
+    REVIEW_CASES {
+        string status "PENDING | APPROVED | BLOCKED"
+        long version "optimistic lock"
+    }
+```
+
+All SQL runs on both PostgreSQL (production) and H2 in PostgreSQL mode (dev, tests and the live demo). The audit log is append-only and refers to transactions by their reference.
 
 ## Review queue and audit
 
