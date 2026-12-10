@@ -23,6 +23,18 @@ public class ExceptionMappers {
                 .build();
     }
 
+    /**
+     * The JSON reader reports unparsable bodies as a 400 WebApplicationException with the parse error as its
+     * cause; turn that into the same MALFORMED_JSON problem. Every other WebApplicationException keeps its response.
+     */
+    @ServerExceptionMapper
+    public Response webApplication(jakarta.ws.rs.WebApplicationException ex) {
+        if (ex.getCause() instanceof com.fasterxml.jackson.core.JsonProcessingException jpe) {
+            return badJson(jpe);
+        }
+        return ex.getResponse();
+    }
+
     @ServerExceptionMapper
     public Response optimisticLock(jakarta.persistence.OptimisticLockException ex) {
         return Response.status(409).type(PROBLEM_JSON)

@@ -183,7 +183,7 @@ python train_model.py      # writes src/main/resources/model/risk-model-v1.json
 mvn test
 ```
 
-20 tests: REST contract and error codes, idempotency (replay, key reuse, duplicate references), security
+21 tests: REST contract and error codes, idempotency (replay, key reuse, duplicate references), security
 roles, end-to-end scoring scenarios with real customer history (elderly-scam transfer, velocity burst,
 normal spending), the review flow with audit records, and unit tests of the scorer (decisions, thresholds,
 monotonicity, and a latency check of under 1 ms per score).

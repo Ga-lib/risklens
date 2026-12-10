@@ -108,6 +108,15 @@ class TransactionResourceTest {
     }
 
     @Test
+    void malformedJsonIsAClearError() {
+        client().header("Idempotency-Key", TestData.key()).body("{ not json")
+                .post("/api/v1/transactions")
+                .then().statusCode(400)
+                .contentType("application/problem+json")
+                .body("code", equalTo("MALFORMED_JSON"));
+    }
+
+    @Test
     void unknownTransactionIs404() {
         client().get("/api/v1/transactions/NOPE-123/assessment")
                 .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
