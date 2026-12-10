@@ -73,11 +73,11 @@ Real response from the demo (the blocked transfer in the screenshot above):
 
 ```json
 {
-  "assessmentId": "f6739954-932e-462c-9bfc-6d0b0146c011",
-  "transactionRef": "SIM-A9705441-282C",
+  "assessmentId": "3341f00b-bb23-40c9-9e41-20d54949fca0",
+  "transactionRef": "SIM-810A54AA-909F",
   "customerId": "C-1004",
-  "amount": 270000,
-  "currency": "JPY",
+  "amount": 90000,
+  "currency": "BDT",
   "decision": "BLOCK",
   "score": 98,
   "modelScore": 94,
@@ -92,8 +92,8 @@ Real response from the demo (the blocked transfer in the screenshot above):
       "message": "Amount is 6.1x this customer's 30-day average" }
   ],
   "modelVersion": "lr-v1",
-  "latencyMs": 0,
-  "assessedAt": "2026-12-10T11:13:06.748558Z"
+  "latencyMs": 1,
+  "assessedAt": "2026-12-10T19:17:18.262833Z"
 }
 ```
 
