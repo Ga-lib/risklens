@@ -53,7 +53,7 @@ POST /api/v1/transactions
         ▼
   feature extraction (customer's last 30 days)
   amount vs. average · transactions in the last hour · new payee · new device · foreign country ·
-  night-time (Asia/Tokyo) · elderly customer · ATM channel · transfer
+  night-time (Asia/Dhaka) · elderly customer · ATM channel · transfer
         │
         ├──► model: logistic regression → probability p + top contributing features
         └──► rules: HIGH_VELOCITY, ELDERLY_NEW_PAYEE_LARGE_TRANSFER, AMOUNT_SPIKE,

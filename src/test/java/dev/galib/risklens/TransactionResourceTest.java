@@ -22,8 +22,8 @@ class TransactionResourceTest {
     }
 
     private static Map<String, Object> transfer(String customer) {
-        return TestData.tx(customer, "TRANSFER", "MOBILE", 25000, "JPY", "P-777", "D-test", "JP",
-                "2026-11-02T12:00:00+09:00");
+        return TestData.tx(customer, "TRANSFER", "MOBILE", 25000, "BDT", "P-777", "D-test", "BD",
+                "2026-11-02T12:00:00+06:00");
     }
 
     @Transactional

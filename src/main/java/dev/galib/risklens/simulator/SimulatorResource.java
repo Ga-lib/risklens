@@ -131,18 +131,15 @@ public class SimulatorResource {
     /** Typical spend per customer, in their currency. */
     private static double amount(Customer c) {
         return switch (c.homeCountry) {
-            case "JP" -> 18_000;
             case "BD" -> 6_000;
-            case "US", "SG" -> 120;
             default -> 100;
         };
     }
 
     private static String currency(Customer c) {
         return switch (c.homeCountry) {
-            case "JP" -> "JPY";
             case "BD" -> "BDT";
-            case "SG" -> "SGD";
+            case "GB" -> "GBP";
             default -> "USD";
         };
     }

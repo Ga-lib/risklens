@@ -26,23 +26,23 @@ class ScoringFlowTest {
                                 String country) {
         for (int day = 1; day <= 5; day++) {
             submit(TestData.tx(customer, "PAYMENT", "MOBILE", amount, currency, payee, device, country,
-                    "2026-11-0" + day + "T12:00:00+09:00"));
+                    "2026-11-0" + day + "T12:00:00+06:00"));
         }
     }
 
     @Test
     void normalPaymentIsApprovedWithoutReasons() {
-        history("C-1007", 50, "USD", "M-COFFEE", "D-1007", "US");
-        submit(TestData.tx("C-1007", "PAYMENT", "MOBILE", 45, "USD", "M-COFFEE", "D-1007", "US",
-                "2026-11-08T12:00:00+09:00"))
+        history("C-1007", 50, "GBP", "M-COFFEE", "D-1007", "GB");
+        submit(TestData.tx("C-1007", "PAYMENT", "MOBILE", 45, "GBP", "M-COFFEE", "D-1007", "GB",
+                "2026-11-08T12:00:00+06:00"))
                 .body("decision", equalTo("APPROVE"));
     }
 
     @Test
     void elderlyLargeTransferToNewPayeeIsBlocked() {
-        history("C-1003", 20000, "JPY", "M-SUPER", "D-1003", "JP");
-        submit(TestData.tx("C-1003", "TRANSFER", "ATM", 200000, "JPY", "P-UNKNOWN-1", "ATM-TKY-9", "JP",
-                "2026-11-08T13:30:00+09:00"))
+        history("C-1003", 20000, "BDT", "M-SUPER", "D-1003", "BD");
+        submit(TestData.tx("C-1003", "TRANSFER", "ATM", 200000, "BDT", "P-UNKNOWN-1", "ATM-DHK-9", "BD",
+                "2026-11-08T13:30:00+06:00"))
                 .body("decision", equalTo("BLOCK"))
                 .body("reasons.code", hasItem("ELDERLY_NEW_PAYEE_LARGE_TRANSFER"))
                 .body("reasons.code", hasItem("AMOUNT_SPIKE"))
@@ -52,11 +52,11 @@ class ScoringFlowTest {
     @Test
     void burstOfPaymentsTriggersVelocityRule() {
         for (int i = 0; i < 5; i++) {
-            submit(TestData.tx("C-1005", "PAYMENT", "WEB", 900, "JPY", "M-GAMES", "D-1005", "JP",
-                    "2026-11-03T12:0" + i + ":00+09:00"));
+            submit(TestData.tx("C-1005", "PAYMENT", "WEB", 900, "BDT", "M-GAMES", "D-1005", "BD",
+                    "2026-11-03T12:0" + i + ":00+06:00"));
         }
-        submit(TestData.tx("C-1005", "PAYMENT", "WEB", 900, "JPY", "M-GAMES", "D-1005", "JP",
-                "2026-11-03T12:06:00+09:00"))
+        submit(TestData.tx("C-1005", "PAYMENT", "WEB", 900, "BDT", "M-GAMES", "D-1005", "BD",
+                "2026-11-03T12:06:00+06:00"))
                 .body("reasons.code", hasItem("HIGH_VELOCITY"))
                 .body("decision", not(equalTo("APPROVE")));
     }

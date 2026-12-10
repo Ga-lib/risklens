@@ -22,8 +22,8 @@ class ReviewFlowTest {
     @Test
     void heldTransactionCanBeApprovedOnceAndIsAudited() {
         // a brand-new customer's first transfer, to a new payee from a new device: held for review
-        Map<String, Object> body = TestData.tx("C-1008", "TRANSFER", "MOBILE", 300, "SGD", "P-NEW-5", "D-NEW-5", "SG",
-                "2026-11-05T15:00:00+09:00");
+        Map<String, Object> body = TestData.tx("C-1008", "TRANSFER", "MOBILE", 300, "GBP", "P-NEW-5", "D-NEW-5", "GB",
+                "2026-11-05T15:00:00+06:00");
         String ref = (String) body.get("transactionRef");
         as("client").header("Idempotency-Key", TestData.key()).body(body)
                 .post("/api/v1/transactions").then().statusCode(201).body("decision", equalTo("REVIEW"));

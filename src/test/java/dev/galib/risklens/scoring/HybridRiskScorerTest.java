@@ -20,12 +20,12 @@ class HybridRiskScorerTest {
     private final HybridRiskScorer scorer = new HybridRiskScorer(model, 70, 90);
 
     private static TransactionContext ctx(TransactionType type, FeatureVector f) {
-        TransactionRequest tx = new TransactionRequest("T-1", "C-1", BigDecimal.TEN, "JPY", Channel.WEB, type, "P",
-                "D", "JP", OffsetDateTime.parse("2026-11-01T12:00:00+09:00"));
+        TransactionRequest tx = new TransactionRequest("T-1", "C-1", BigDecimal.TEN, "BDT", Channel.WEB, type, "P",
+                "D", "BD", OffsetDateTime.parse("2026-11-01T12:00:00+06:00"));
         Customer c = new Customer();
         c.id = "C-1";
         c.birthYear = 1990;
-        c.homeCountry = "JP";
+        c.homeCountry = "BD";
         return new TransactionContext(tx, c, f);
     }
 

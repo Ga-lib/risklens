@@ -17,14 +17,14 @@ public record TransactionRequest(
         @NotNull @DecimalMin(value = "0.01", message = "must be greater than 0")
         @DecimalMax(value = "100000000", message = "must be at most 100,000,000") @Schema(example = "950000") BigDecimal amount,
         @NotBlank @Pattern(regexp = "^[A-Z]{3}$", message = "must be a 3-letter ISO currency code")
-        @Schema(example = "JPY") String currency,
+        @Schema(example = "BDT") String currency,
         @NotNull @Schema(example = "ATM") Channel channel,
         @NotNull @Schema(example = "TRANSFER") TransactionType type,
         @Size(max = 64) @Schema(example = "P-NEW-7781") String payeeId,
         @Size(max = 64) @Schema(example = "ATM-TKY-0421") String deviceId,
         @NotBlank @Pattern(regexp = "^[A-Z]{2}$", message = "must be a 2-letter ISO country code")
-        @Schema(example = "JP") String country,
-        @NotNull @Schema(example = "2026-12-10T14:05:00+09:00") OffsetDateTime occurredAt) {
+        @Schema(example = "BD") String country,
+        @NotNull @Schema(example = "2026-12-10T14:05:00+06:00") OffsetDateTime occurredAt) {
 
     /** Stable text form used to detect a reused idempotency key with a different request. */
     public String canonical() {
